@@ -6,11 +6,15 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.LongSummaryStatistics;
+import java.util.Optional;
 
 public interface StudentRepository extends JpaRepository<student , Long> {
 
-    }
+    Optional<student> findByIdAndDeletedIsFalse(Long id);
+    List<student> findByDeletedIsFalse();
+}
 
 
 
@@ -23,7 +27,6 @@ public interface StudentRepository extends JpaRepository<student , Long> {
 // Delete --> deleteById()
 // Update --> save()
 //   --> existsById()
-
 // repository --> JPArepo
 
 

@@ -19,11 +19,12 @@ public class StudentService {
     }
 
     public student createstudent(student studentReq){
+        studentReq.setDeleted(false);
        student studentRes = studentRepository.save(studentReq);
            return studentRes;
     }
     public student getstudent(Long id){
-       Optional<student> studentRes =  studentRepository.findById(id);
+       Optional<student> studentRes =  studentRepository.findByIdAndDeletedIsFalse(id);
 
        if(studentRes.isPresent()){
            return studentRes.get();
@@ -31,14 +32,16 @@ public class StudentService {
        return null;
     }
 
+    // findbyidanddeletdfalse
+
     public List<student> getAllstudent(){
-      List<student>  studentList =  studentRepository.findAll();
+      List<student>  studentList =  studentRepository.findByDeletedIsFalse();
 
       return studentList;
     }
 
     public student updatestudent(Long id , student studentReq){
-        Optional<student> existingstudent =  studentRepository.findById(id );
+        Optional<student> existingstudent =  studentRepository.findByIdAndDeletedIsFalse(id);
         if(existingstudent.isEmpty()){
             return null;
         }
@@ -46,6 +49,7 @@ public class StudentService {
            studentToSave.setName(studentReq.getName());
            studentToSave.setRollno(studentReq.getRollno());
            studentToSave.setAge(studentReq.getAge());
+            studentToSave.setDeleted(false);
 
           return studentRepository.save(studentToSave);
     }
@@ -58,6 +62,21 @@ public class StudentService {
          }
          studentRepository.deleteById(id);
          return true;
+    }
+    public Boolean deleteStudentSoftly(Long id){
+       // get
+        // delete = 1
+        // save
+        Optional<student> existingstudent  =
+                studentRepository.findByIdAndDeletedIsFalse(id);
+        if(existingstudent.isEmpty()){
+            return false;
+        }
+       student studentToSave = existingstudent.get();
+        studentToSave.setDeleted(true);
+        studentRepository.save(studentToSave);
+
+        return true;
     }
 }
 
